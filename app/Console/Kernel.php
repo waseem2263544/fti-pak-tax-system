@@ -35,6 +35,22 @@ class Kernel extends ConsoleKernel
             ->onFailure(function () {
                 \Log::error('Scheduled tasks execution failed');
             });
+
+        // Record CPRs for paid PSIDs (FBR lookup; unpaid PSIDs are retried next hour)
+        $schedule->command('wht:fetch-cprs')
+            ->hourly()
+            ->withoutOverlapping()
+            ->onFailure(function () {
+                \Log::error('WHT CPR fetch failed');
+            });
+
+        // Weekly ATL check of all active clients, Mondays 9 am Karachi time
+        $schedule->command('clients:check-atl')
+            ->weeklyOn(1, '9:00')
+            ->withoutOverlapping()
+            ->onFailure(function () {
+                \Log::error('Weekly ATL check failed');
+            });
     }
 
     /**
