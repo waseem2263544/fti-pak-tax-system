@@ -1,7 +1,13 @@
 <?php
 set_time_limit(300);
-$secret = 'fti2026deploy';
-if (!isset($_GET['secret']) || $_GET['secret'] !== $secret) { http_response_code(403); die('Forbidden'); }
+// Secrets live in the server's .env, never in this file (the repo was public).
+$env = [];
+foreach (@file(dirname(__DIR__) . '/.env', FILE_IGNORE_NEW_LINES) ?: [] as $line) {
+    if (preg_match('/^\s*([A-Z0-9_]+)\s*=\s*"?([^"]*)"?\s*$/', $line, $m)) { $env[$m[1]] = $m[2]; }
+}
+$secret = $env['DEPLOY_SECRET'] ?? '';
+$given = $_POST['secret'] ?? $_GET['secret'] ?? '';
+if ($secret === '' || !is_string($given) || !hash_equals($secret, $given)) { http_response_code(403); die('Forbidden'); }
 
 echo "<pre>Deploying...\n\n";
 ob_flush(); flush();
@@ -10,11 +16,16 @@ $basePath = dirname(__DIR__);
 $zipFile = $basePath . '/storage/deploy-temp.zip';
 
 // Download
-$zipUrl = 'https://github.com/waseem2263544/fti-pak-tax-system/archive/refs/heads/main.zip';
+// The repo is private: download through the API with a read-only token from .env.
+$zipUrl = 'https://api.github.com/repos/waseem2263544/fti-pak-tax-system/zipball/main';
 $ch = curl_init($zipUrl);
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+curl_setopt($ch, CURLOPT_HTTPHEADER, array_filter([
+    'User-Agent: fti-deploy',
+    'Accept: application/vnd.github+json',
+    !empty($env['GITHUB_DEPLOY_TOKEN']) ? 'Authorization: Bearer ' . $env['GITHUB_DEPLOY_TOKEN'] : null,
+]));
 curl_setopt($ch, CURLOPT_TIMEOUT, 120);
 $data = curl_exec($ch);
 $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
