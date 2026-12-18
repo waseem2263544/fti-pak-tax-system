@@ -26,6 +26,6 @@ Route::get('wht/status', [\App\Http\Controllers\Api\WhtPsidApiController::class,
 
 // MCP connector for the claude.ai app. The secret is part of the path; an unset
 // secret makes the endpoint 404 rather than merely unauthenticated.
-Route::post('mcp/{secret}', [\App\Http\Controllers\Mcp\WhtMcpController::class, 'handle'])
+Route::post('mcp/{secret}', [\App\Http\Controllers\Mcp\McpController::class, 'handle'])
     ->middleware('throttle:120,1')
     ->where('secret', '[A-Za-z0-9_-]{32,128}');

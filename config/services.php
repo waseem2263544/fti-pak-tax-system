@@ -57,6 +57,8 @@ return [
     'wht_mcp' => [
         // Secret embedded in the MCP connector URL. Empty disables the endpoint.
         'secret' => env('WHT_MCP_SECRET'),
+        // Team member recorded as creating what Claude creates. Default: first admin.
+        'actor_email' => env('FTI_MCP_ACTOR_EMAIL'),
     ],
 
     'wht_api' => [
