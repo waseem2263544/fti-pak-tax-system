@@ -31,5 +31,19 @@ class AppServiceProvider extends ServiceProvider
         }
 
         \App\Models\Task::observe(\App\Observers\RecurringTaskObserver::class);
+
+        // Pending approvals for the nav badge; administrators only, since
+        // only they can approve. Quiet until the approvals table exists.
+        \Illuminate\Support\Facades\View::composer('layouts.app', function ($view) {
+            $user = auth()->user();
+            if (!$user || !$user->hasRole('admin')) {
+                return;
+            }
+            try {
+                $view->with('pendingApprovals', \App\Models\Approval::pending()->count());
+            } catch (\Throwable $e) {
+                // Table not created yet (migrate-approvals.php not run).
+            }
+        });
     }
 }

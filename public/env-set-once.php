@@ -13,7 +13,7 @@ if (($_GET['secret'] ?? '') !== 'fti2026deploy') {
     die('Forbidden');
 }
 
-$allowed = ['SITE_MEDIA_BASE', 'VERCEL_REVALIDATE_URL', 'VERCEL_REVALIDATE_SECRET', 'BLOG_FEED_URL'];
+$allowed = ['SITE_MEDIA_BASE', 'VERCEL_REVALIDATE_URL', 'VERCEL_REVALIDATE_SECRET', 'BLOG_FEED_URL', 'DEPLOYED_API_KEY', 'DEPLOYED_SEND_URL'];
 $base = dirname(__DIR__);
 $envFile = $base . '/.env';
 

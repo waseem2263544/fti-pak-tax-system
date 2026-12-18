@@ -23,6 +23,14 @@ class SharePointClient
     /** Writing needs these; without them Graph answers 403 on create and upload. */
     public const SCOPES = 'openid profile email Mail.Read Sites.Read.All Files.ReadWrite.All offline_access';
 
+    /**
+     * Asked for when someone connects Microsoft: SCOPES plus sending approved
+     * replies from Outlook drafts. Token refreshes keep asking for SCOPES only,
+     * so an account connected before this keeps working unchanged until it is
+     * reconnected.
+     */
+    public const SIGNIN_SCOPES = self::SCOPES . ' Mail.ReadWrite Mail.Send';
+
     private ?MicrosoftEmailSettings $settings = null;
 
     public function connected(): bool

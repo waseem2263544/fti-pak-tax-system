@@ -584,6 +584,14 @@
             .sidebar, .main-wrapper { transition: width 0.18s ease, margin-left 0.18s ease; }
         }
 
+        .sidebar a .approvals-count {
+            margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px;
+            border-radius: 10px; background: var(--danger); color: #fff;
+            font-size: 0.7rem; font-weight: 700; display: inline-flex;
+            align-items: center; justify-content: center;
+        }
+        body.sidebar-collapsed .sidebar a .approvals-count { display: none; }
+
         @media (max-width: 768px) {
             .sidebar { display: none; }
             .main-wrapper { margin-left: 0; }
@@ -632,6 +640,12 @@
                 <a href="{{ route('tasks.index') }}" class="@if(str_starts_with(Route::currentRouteName() ?? '', 'tasks.')) active @endif">
                     <i class="bi bi-check2-square"></i> Tasks
                 </a>
+                @if(isset($pendingApprovals))
+                <a href="{{ route('approvals.index') }}" class="@if(str_starts_with(Route::currentRouteName() ?? '', 'approvals.')) active @endif">
+                    <i class="bi bi-patch-check"></i> Approvals
+                    @if($pendingApprovals > 0)<span class="approvals-count">{{ $pendingApprovals }}</span>@endif
+                </a>
+                @endif
                 <a href="{{ route('proceedings.index') }}" class="@if(str_starts_with(Route::currentRouteName() ?? '', 'proceedings.')) active @endif">
                     <i class="bi bi-bank2"></i> Proceedings
                 </a>
@@ -734,6 +748,12 @@
                         </form>
                         <div id="search-dropdown" class="global-search-dropdown"></div>
                     </div>
+                    @if(isset($pendingApprovals))
+                    <a href="{{ route('approvals.index') }}" class="nav-icon-btn" title="Approvals waiting: {{ $pendingApprovals }}" aria-label="Approvals waiting: {{ $pendingApprovals }}" style="text-decoration: none;">
+                        <i class="bi bi-patch-check"></i>
+                        @if($pendingApprovals > 0)<div class="notification-badge" style="width: auto; min-width: 15px; padding: 0 3px; border-radius: 8px;">{{ $pendingApprovals > 99 ? '99+' : $pendingApprovals }}</div>@endif
+                    </a>
+                    @endif
                     <a href="{{ route('notifications.index') }}" class="nav-icon-btn" title="Notifications" style="text-decoration: none;">
                         <i class="bi bi-bell"></i>
                         <div class="notification-badge" id="notif-count" style="display: none;">0</div>

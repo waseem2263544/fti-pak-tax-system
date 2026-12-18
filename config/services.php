@@ -61,6 +61,13 @@ return [
         'actor_email' => env('FTI_MCP_ACTOR_EMAIL'),
     ],
 
+    // Chat Deployed (deployed.pk): WhatsApp sending for approved replies.
+    'deployed' => [
+        'send_url' => env('DEPLOYED_SEND_URL', 'https://deployed.pk/api/v1/messages'),
+        'api_key'  => env('DEPLOYED_API_KEY'),
+    ],
+
+
     'wht_api' => [
         // Shared token for the read-only WHT endpoints used by the wht-psid skill.
         'token' => env('WHT_API_TOKEN'),

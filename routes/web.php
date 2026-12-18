@@ -40,6 +40,17 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('clients/directors/{secpDirector}', [ClientController::class, 'deleteDirector'])->name('clients.delete-director');
 
     Route::resource('tasks', TaskController::class);
+
+    // Approvals: drafts from Claude's triage wait here for a person.
+    Route::middleware('admin')->prefix('approvals')->name('approvals.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\ApprovalController::class, 'index'])->name('index');
+        Route::post('bulk', [\App\Http\Controllers\ApprovalController::class, 'bulk'])->name('bulk');
+        Route::post('{approval}/approve', [\App\Http\Controllers\ApprovalController::class, 'approve'])->name('approve');
+        Route::post('{approval}/edit', [\App\Http\Controllers\ApprovalController::class, 'update'])->name('update');
+        Route::post('{approval}/reject', [\App\Http\Controllers\ApprovalController::class, 'reject'])->name('reject');
+        Route::post('{approval}/retry', [\App\Http\Controllers\ApprovalController::class, 'retry'])->name('retry');
+        Route::post('{approval}/mark-sent', [\App\Http\Controllers\ApprovalController::class, 'markSent'])->name('mark-sent');
+    });
     Route::post('tasks/{task}/status', [TaskController::class, 'updateStatus'])->name('tasks.updateStatus');
 
     Route::resource('employees', EmployeeController::class);

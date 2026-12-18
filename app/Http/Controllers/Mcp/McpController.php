@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Mcp\Actor;
 use App\Mcp\Toolset;
 use App\Mcp\Toolsets\ClientToolset;
+use App\Mcp\Toolsets\ApprovalToolset;
 use App\Mcp\Toolsets\ComplianceToolset;
 use App\Mcp\Toolsets\DocumentToolset;
 use App\Mcp\Toolsets\OfficeToolset;
@@ -42,8 +43,9 @@ class McpController extends Controller
         ComplianceToolset $compliance,
         OfficeToolset $office,
         DocumentToolset $documents,
+        ApprovalToolset $approvals,
     ) {
-        $this->toolsets = [$clients, $work, $compliance, $documents, $wht, $office];
+        $this->toolsets = [$clients, $work, $compliance, $documents, $approvals, $wht, $office];
     }
 
     public function handle(Request $request, string $secret)
@@ -130,6 +132,7 @@ class McpController extends Controller
                 'Importing is two steps: preview_import returns a token and a summary; show that summary to the user',
                 'and call commit_import with the token only after they agree. Deleting entries works the same way.',
                 'Deleting, merging and bulk changes are two steps too: a preview_… tool returns a token, confirm_… needs it.',
+                'Anything meant for a client (WhatsApp reply, email, letter) goes through create_approval; only a person can approve and send it in the app, and no tool can.',
                 'Clients, agents, parties and team members are matched by id or exact name only; a near miss returns candidates to ask the user about.',
                 'List tools are paged: pass next_offset back as offset for the next page.',
                 'Portal passwords, PINs and credentials (IRIS, KPRA, PRA, SECP, bank) are never available here, and nothing is ever filed or submitted to FBR or any portal.',

@@ -26,7 +26,7 @@ class MicrosoftAuthController extends Controller
             'client_id' => $config['client_id'],
             'response_type' => 'code',
             'redirect_uri' => $config['redirect_uri'],
-            'scope' => \App\Services\Microsoft\SharePointClient::SCOPES,
+            'scope' => \App\Services\Microsoft\SharePointClient::SIGNIN_SCOPES,
             'response_mode' => 'query',
             'state' => csrf_token(),
         ]);
@@ -49,7 +49,7 @@ class MicrosoftAuthController extends Controller
             'code' => $request->code,
             'redirect_uri' => $config['redirect_uri'],
             'grant_type' => 'authorization_code',
-            'scope' => \App\Services\Microsoft\SharePointClient::SCOPES,
+            'scope' => \App\Services\Microsoft\SharePointClient::SIGNIN_SCOPES,
         ]);
 
         if (!$response->successful()) {
