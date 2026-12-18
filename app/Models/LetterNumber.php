@@ -6,9 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class LetterNumber extends Model
 {
-    protected $fillable = ['date', 'raw_date', 'reference', 'sequence_no', 'year', 'client_id', 'client_name', 'description', 'source'];
+    protected $fillable = ['date', 'raw_date', 'reference', 'sequence_no', 'year', 'client_id', 'client_name', 'description', 'source', 'voided_at', 'void_reason'];
 
-    protected $casts = ['date' => 'date'];
+    protected $casts = ['date' => 'date', 'voided_at' => 'datetime'];
 
     public function client() { return $this->belongsTo(Client::class); }
 

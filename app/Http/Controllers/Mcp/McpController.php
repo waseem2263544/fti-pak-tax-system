@@ -3,13 +3,17 @@
 namespace App\Http\Controllers\Mcp;
 
 use App\Http\Controllers\Controller;
+use App\Mcp\Actor;
 use App\Mcp\Toolset;
 use App\Mcp\Toolsets\ClientToolset;
 use App\Mcp\Toolsets\ComplianceToolset;
+use App\Mcp\Toolsets\DocumentToolset;
 use App\Mcp\Toolsets\OfficeToolset;
 use App\Mcp\Toolsets\WhtToolset;
 use App\Mcp\Toolsets\WorkToolset;
+use App\Support\Activity;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -37,8 +41,9 @@ class McpController extends Controller
         WorkToolset $work,
         ComplianceToolset $compliance,
         OfficeToolset $office,
+        DocumentToolset $documents,
     ) {
-        $this->toolsets = [$clients, $work, $compliance, $wht, $office];
+        $this->toolsets = [$clients, $work, $compliance, $documents, $wht, $office];
     }
 
     public function handle(Request $request, string $secret)
@@ -49,6 +54,13 @@ class McpController extends Controller
         // cannot confirm the endpoint exists.
         if ($expected === '' || !hash_equals($expected, $secret)) {
             abort(404);
+        }
+
+        // Everything done through the connector is done as the actor and
+        // logged as "via Claude", so screens and the activity log name them.
+        Activity::$via = 'claude';
+        if ($actor = Actor::user()) {
+            Auth::setUser($actor);
         }
 
         $body = $request->json()->all();
@@ -108,7 +120,7 @@ class McpController extends Controller
         return [
             'protocolVersion' => in_array($asked, self::PROTOCOL_VERSIONS, true) ? $asked : self::PROTOCOL_VERSIONS[0],
             'capabilities'    => ['tools' => (object) []],
-            'serverInfo'      => ['name' => 'fti-pak', 'version' => '2.0.0'],
+            'serverInfo'      => ['name' => 'fti-pak', 'version' => '3.0.0'],
             'instructions'    => implode(' ', [
                 'FTI Pak practice-management app for Fair Tax: clients, tasks, processes, proceedings,',
                 'FBR notices, the income tax return tracker and workings, the file and letter registers,',
@@ -117,7 +129,10 @@ class McpController extends Controller
                 'WHT: never calculate tax yourself — send the payment rows and this server computes every rate and amount.',
                 'Importing is two steps: preview_import returns a token and a summary; show that summary to the user',
                 'and call commit_import with the token only after they agree. Deleting entries works the same way.',
-                'Client portal passwords and PINs are not available through this connector.',
+                'Deleting, merging and bulk changes are two steps too: a preview_… tool returns a token, confirm_… needs it.',
+                'Clients, agents, parties and team members are matched by id or exact name only; a near miss returns candidates to ask the user about.',
+                'List tools are paged: pass next_offset back as offset for the next page.',
+                'Portal passwords, PINs and credentials (IRIS, KPRA, PRA, SECP, bank) are never available here, and nothing is ever filed or submitted to FBR or any portal.',
             ]),
         ];
     }

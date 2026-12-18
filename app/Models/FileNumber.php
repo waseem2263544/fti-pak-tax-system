@@ -6,7 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class FileNumber extends Model
 {
-    protected $fillable = ['file_no', 'client_id', 'client_name', 'description', 'source'];
+    protected $fillable = ['file_no', 'client_id', 'client_name', 'description', 'source', 'voided_at', 'void_reason'];
+    protected $casts = ['voided_at' => 'datetime'];
 
     public function client() { return $this->belongsTo(Client::class); }
 

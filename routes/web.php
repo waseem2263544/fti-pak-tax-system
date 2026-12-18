@@ -25,6 +25,13 @@ Route::get('/test-deploy', function () {
     return 'Deploy working! ' . now();
 });
 
+// Client documents: signed links, no login (see ClientDocumentController).
+Route::middleware('signed')->group(function () {
+    Route::get('client-documents/{clientFile}/download', [\App\Http\Controllers\ClientDocumentController::class, 'download'])->name('client-documents.download');
+    Route::get('upload/{client}', [\App\Http\Controllers\ClientDocumentController::class, 'uploadForm'])->name('client-documents.upload');
+    Route::post('upload/{client}', [\App\Http\Controllers\ClientDocumentController::class, 'upload'])->middleware('throttle:30,1');
+});
+
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 

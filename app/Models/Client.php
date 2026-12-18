@@ -14,12 +14,17 @@ class Client extends Model
         'name', 'email', 'contact_no', 'status', 'notes',
         'fbr_username', 'fbr_password', 'it_pin_code',
         'kpra_username', 'kpra_password', 'kpra_pin',
-        'secp_password', 'secp_pin', 'folder_link'
+        'secp_password', 'secp_pin', 'folder_link',
+        'ntn', 'strn', 'cnic', 'address', 'city', 'rto', 'contact_person', 'whatsapp',
+        'fee', 'client_since', 'assigned_to', 'is_active', 'archived_at', 'merged_into',
     ];
 
     protected $casts = [
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
+        'client_since' => 'date',
+        'archived_at' => 'datetime',
+        'is_active' => 'boolean',
     ];
 
     /**

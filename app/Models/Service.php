@@ -11,7 +11,8 @@ class Service extends Model
 
     protected $fillable = [
         'name', 'display_name', 'description',
-        'default_reminder_days', 'default_deadline_days'
+        'default_reminder_days', 'default_deadline_days',
+        'is_active', 'default_frequency',
     ];
 
     /**

@@ -9,6 +9,7 @@ class ClientFile extends Model
     protected $fillable = [
         'client_id', 'uploaded_by', 'filename', 'original_name',
         'mime_type', 'size', 'category', 'notes',
+        'storage', 'item_id', 'web_url', 'tax_year', 'period', 'link_type', 'link_id', 'via',
     ];
 
     public function client() { return $this->belongsTo(Client::class); }

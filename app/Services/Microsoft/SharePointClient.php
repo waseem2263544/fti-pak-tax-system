@@ -313,6 +313,79 @@ class SharePointClient
         return $response->json();
     }
 
+    /**
+     * An item by its path from the library root, e.g. "Clients/ABC Ltd".
+     * Null when nothing is there.
+     */
+    public function itemByPath(string $path): ?array
+    {
+        $path = trim($path, '/');
+        $encoded = implode('/', array_map('rawurlencode', explode('/', $path)));
+        $url = $path === ''
+            ? self::GRAPH . "/drives/{$this->driveId()}/root"
+            : self::GRAPH . "/drives/{$this->driveId()}/root:/{$encoded}";
+
+        $response = $this->request()->get($url);
+
+        if ($response->status() === 404) {
+            return null;
+        }
+
+        $this->guard($response);
+
+        return $response->json();
+    }
+
+    /** A child folder by name, created if it does not exist yet. */
+    public function ensureFolder(string $parentId, string $name): array
+    {
+        foreach ($this->children($parentId) as $child) {
+            if (isset($child['folder']) && strcasecmp($child['name'], $name) === 0) {
+                return $child;
+            }
+        }
+
+        return $this->createFolder($parentId, $name);
+    }
+
+    /**
+     * Upload of any size: the simple upload up to 4 MB, an upload session
+     * (sent in chunks) above that.
+     */
+    public function uploadLarge(string $parentId, string $name, string $contents): array
+    {
+        if (strlen($contents) <= 4 * 1024 * 1024) {
+            return $this->upload($parentId, $name, $contents);
+        }
+
+        $encoded = rawurlencode($name);
+        $session = $this->request()->post(
+            self::GRAPH . "/drives/{$this->driveId()}/items/{$parentId}:/{$encoded}:/createUploadSession",
+            ['item' => ['@microsoft.graph.conflictBehavior' => 'rename']]
+        );
+        $this->guard($session);
+        $uploadUrl = $session->json('uploadUrl');
+
+        $size = strlen($contents);
+        $chunk = 5 * 1024 * 1024 - (5 * 1024 * 1024) % 327680; // Graph wants multiples of 320 KiB
+        $response = null;
+
+        for ($offset = 0; $offset < $size; $offset += $chunk) {
+            $part = substr($contents, $offset, $chunk);
+            $end = $offset + strlen($part) - 1;
+
+            // The upload URL is pre-authorised; sending the token is refused.
+            $response = Http::withHeaders(['Content-Range' => "bytes {$offset}-{$end}/{$size}"])
+                ->withBody($part, 'application/octet-stream')
+                ->timeout(120)
+                ->put($uploadUrl);
+
+            $this->guard($response);
+        }
+
+        return $response->json();
+    }
+
     public function download(string $itemId): string
     {
         $response = Http::withToken($this->token())

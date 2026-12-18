@@ -162,7 +162,8 @@ class WealthStatementController extends Controller
      * Everything else on the statement is evidenced; the notes and coins are
      * whatever is left, which is what a preparer plugs by hand anyway.
      */
-    private function rebalance(Client $client, int $taxYear): void
+    /** Public so the Claude connector can re-solve after saving figures, as this screen does. */
+    public function rebalance(Client $client, int $taxYear): void
     {
         $balancing = WealthLine::where('client_id', $client->id)->where('balancing', true)->first();
 

@@ -9,11 +9,12 @@ class ClientService extends Model
     protected $table = 'client_services';
 
     protected $fillable = [
-        'client_id', 'service_id', 'next_deadline', 'reminder_days',
+        'client_id', 'service_id', 'start_date', 'frequency', 'fee', 'status', 'ended_on', 'notes',
     ];
 
     protected $casts = [
-        'next_deadline' => 'date',
+        'start_date' => 'date',
+        'ended_on' => 'date',
     ];
 
     public function client()

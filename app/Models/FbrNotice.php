@@ -13,13 +13,16 @@ class FbrNotice extends Model
     protected $fillable = [
         'client_id', 'email_message_id', 'subject', 'body',
         'notice_section', 'tax_year', 'notice_date', 'email_received_at',
-        'status', 'sender_email', 'raw_content', 'is_escalated', 'escalated_to'
+        'status', 'sender_email', 'raw_content', 'is_escalated', 'escalated_to',
+        'source', 'compliance_date', 'officer', 'rto', 'replied_on', 'reply_note',
     ];
 
     protected $casts = [
         'notice_date' => 'date',
         'email_received_at' => 'date',
         'is_escalated' => 'boolean',
+        'compliance_date' => 'date',
+        'replied_on' => 'date',
     ];
 
     /**

@@ -54,9 +54,14 @@ class RunScheduledTasks extends Command
     public function executeRule(AutomatedTask $rule)
     {
         // Find all clients with this service active
-        $clients = Client::whereHas('activeServices', function ($q) use ($rule) {
+        // Paused or ended services, and archived clients, get no new tasks.
+        $hasTerms = \Illuminate\Support\Facades\Schema::hasColumn('client_services', 'status');
+        $clients = Client::whereHas('activeServices', function ($q) use ($rule, $hasTerms) {
             $q->where('services.id', $rule->service_id);
-        })->orderBy('name')->get();
+            if ($hasTerms) {
+                $q->where('client_services.status', 'active');
+            }
+        })->when($hasTerms, fn($q) => $q->where('is_active', true))->orderBy('name')->get();
 
         $count = 0;
         $service = $rule->service;

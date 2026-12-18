@@ -11,11 +11,13 @@ class Task extends Model
 
     protected $fillable = [
         'title', 'description', 'client_id',
-        'created_by', 'status', 'due_date', 'priority'
+        'created_by', 'status', 'due_date', 'priority',
+        'recurrence', 'recurrence_until', 'recurred_from', 'link_type', 'link_id',
     ];
 
     protected $casts = [
         'due_date' => 'date',
+        'recurrence_until' => 'date',
     ];
 
     /**
