@@ -652,10 +652,10 @@
                 <a href="{{ route('fbr-notices.index') }}" class="@if(str_starts_with(Route::currentRouteName() ?? '', 'fbr-notices.')) active @endif">
                     <i class="bi bi-envelope-paper-fill"></i> FBR Notifications
                 </a>
-                <a href="{{ route('documents.index') }}" class="@if(str_starts_with(Route::currentRouteName() ?? '', 'documents.') && request('folder') !== config('links.scans_folder')) active @endif">
+                <a href="{{ route('documents.index') }}" class="@if(str_starts_with(Route::currentRouteName() ?? '', 'documents.')) active @endif">
                     <i class="bi bi-folder2-open"></i> Documents
                 </a>
-                <a href="{{ route('documents.scans') }}" class="@if(request('folder') === config('links.scans_folder')) active @endif">
+                <a href="{{ route('scans.index') }}" class="@if(str_starts_with(Route::currentRouteName() ?? '', 'scans.')) active @endif">
                     <i class="bi bi-printer"></i> Scans
                 </a>
                 <a href="{{ route('blog.index') }}" class="@if(str_starts_with(Route::currentRouteName() ?? '', 'blog.')) active @endif">

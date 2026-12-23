@@ -146,8 +146,21 @@ Route::middleware(['auth'])->group(function () {
 
     // SharePoint document browser
     Route::get('documents', [\App\Http\Controllers\DocumentController::class, 'index'])->name('documents.index');
-    Route::get('documents/scans', fn () => redirect()->route('documents.index', ['folder' => config('links.scans_folder')]))->name('documents.scans');
-    Route::get('documents/view', [\App\Http\Controllers\DocumentController::class, 'view'])->name('documents.view');
+    // The printer's scans, on the same screen as Documents
+    Route::controller(\App\Http\Controllers\ScansController::class)->prefix('scans')->name('scans.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('view', 'view')->name('view');
+        Route::get('suggest', 'suggest')->name('suggest');
+        Route::get('download', 'download')->name('download');
+        Route::post('office', 'createOffice')->name('create-office');
+        Route::post('folder', 'createFolder')->name('create-folder');
+        Route::post('upload', 'upload')->name('upload');
+        Route::post('delete', 'destroy')->name('destroy');
+        Route::post('rename', 'rename')->name('rename');
+        Route::post('move', 'move')->name('move');
+        Route::post('copy', 'copy')->name('copy');
+    });
+
     Route::get('documents/suggest', [\App\Http\Controllers\DocumentController::class, 'suggest'])->name('documents.suggest');
     Route::post('documents/office', [\App\Http\Controllers\DocumentController::class, 'createOffice'])->name('documents.create-office');
     Route::post('documents/folder', [\App\Http\Controllers\DocumentController::class, 'createFolder'])->name('documents.create-folder');

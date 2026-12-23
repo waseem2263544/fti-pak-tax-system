@@ -17,7 +17,10 @@ use Illuminate\Http\Request;
  */
 class DocumentController extends Controller
 {
-    public function __construct(private SharePointClient $sharepoint)
+    /** Prefix of the routes this screen's links and forms use. */
+    protected string $routes = 'documents.';
+
+    public function __construct(protected SharePointClient $sharepoint)
     {
     }
 
@@ -75,7 +78,7 @@ class DocumentController extends Controller
                 'type'       => null,
                 'typeCounts' => [],
                 'folderUrl'  => null,
-                'isScans'    => false,
+                'routes'     => $this->routes,
             ]);
         }
 
@@ -106,15 +109,9 @@ class DocumentController extends Controller
             fn($a, $b) => strcasecmp($a['name'] ?? '', $b['name'] ?? ''),
         ])->values();
 
-        $isScans = $folder === config('links.scans_folder') && $search === '';
-
-        if ($isScans) {
+        if ($this->routes === 'scans.' && $search === '') {
             // Scans are named by date and time, so newest first is what is wanted.
             $items = $items->sortByDesc('createdDateTime')->values();
-
-            // The folder sits outside the Clients root, so the trail up to the
-            // top of the library would only confuse.
-            $breadcrumb = [['id' => $folder, 'name' => 'Scans']];
         }
 
         // Attach a readable location to every row, so search results say where
@@ -154,7 +151,7 @@ class DocumentController extends Controller
             $type = null;
         }
 
-        return view('documents.index', compact('items', 'breadcrumb', 'folder', 'error', 'search', 'type', 'typeCounts', 'folderUrl', 'isScans'));
+        return view('documents.index', compact('items', 'breadcrumb', 'folder', 'error', 'search', 'type', 'typeCounts', 'folderUrl') + ['routes' => $this->routes]);
     }
 
     /**
@@ -172,7 +169,7 @@ class DocumentController extends Controller
             return response()->json(['items' => []]);
         }
 
-        $key = 'sp_suggest:' . md5($query);
+        $key = 'sp_suggest:' . $this->routes . md5($query);
 
         try {
             $items = \Illuminate\Support\Facades\Cache::remember($key, now()->addSeconds(60), function () use ($query) {
@@ -231,7 +228,7 @@ class DocumentController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return redirect()->route('documents.index', ['folder' => $validated['folder']])
+        return redirect()->route($this->routes . 'index', ['folder' => $validated['folder']])
             ->with('success', "Created {$item['name']}.")
             ->with('open_url', $item['webUrl'] ?? null);
     }

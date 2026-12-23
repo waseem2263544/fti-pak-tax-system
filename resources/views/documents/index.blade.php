@@ -1,10 +1,12 @@
 @extends('layouts.app')
-@section('title', 'Documents')
-@section('page-title', 'Documents')
+@section('title', $routes === 'scans.' ? 'Scans' : 'Documents')
+@section('page-title', $routes === 'scans.' ? 'Scans' : 'Documents')
 
 @section('content')
 @php
     use App\Http\Controllers\DocumentController;
+
+    $isScans = $routes === 'scans.';
 
     $typeStyle = [
         'folder' => ['bi-folder-fill',              '#f0ad4e'],
@@ -39,15 +41,15 @@
             <span class="fw-semibold">{{ $items->count() }} result{{ $items->count() === 1 ? '' : 's' }}</span>
             <span class="text-muted">for &ldquo;{{ $search }}&rdquo;</span>
         @else
-        <a href="{{ route('documents.index') }}" class="text-decoration-none">
-            <i class="bi bi-folder2-open me-1"></i> {{ config('services.sharepoint.root_label', 'Documents') }}
+        <a href="{{ route($routes . 'index') }}" class="text-decoration-none">
+            <i class="bi bi-folder2-open me-1"></i> {{ $isScans ? 'Scans' : config('services.sharepoint.root_label', 'Documents') }}
         </a>
         @foreach($breadcrumb as $crumb)
             <span class="text-muted mx-1">/</span>
             @if($loop->last)
                 <span class="fw-semibold">{{ $crumb['name'] }}</span>
             @else
-                <a href="{{ route('documents.index', ['folder' => $crumb['id']]) }}" class="text-decoration-none">{{ $crumb['name'] }}</a>
+                <a href="{{ route($routes . 'index', ['folder' => $crumb['id']]) }}" class="text-decoration-none">{{ $crumb['name'] }}</a>
             @endif
         @endforeach
         @endif
@@ -67,7 +69,7 @@
         </div>
         <button class="btn btn-primary btn-sm"><i class="bi bi-search"></i></button>
         @if(($search ?? '') !== '')
-            <a href="{{ route('documents.index') }}" class="btn btn-outline-primary btn-sm" title="Clear"><i class="bi bi-x-lg"></i></a>
+            <a href="{{ route($routes . 'index') }}" class="btn btn-outline-primary btn-sm" title="Clear"><i class="bi bi-x-lg"></i></a>
         @endif
     </form>
 
@@ -75,7 +77,7 @@
         @if(!empty($folderUrl))
             <a href="{{ $folderUrl }}" target="_blank" class="btn btn-outline-primary btn-sm"
                title="Open this folder in SharePoint">
-                <i class="bi bi-box-arrow-up-right me-1"></i> Open in SharePoint
+                <i class="bi bi-box-arrow-up-right me-1"></i> Open in {{ $isScans ? 'OneDrive' : 'SharePoint' }}
             </a>
         @endif
         <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#folderModal">
@@ -84,25 +86,27 @@
         <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#uploadModal">
             <i class="bi bi-upload me-1"></i> Upload
         </button>
+        @unless($isScans)
         <button class="btn btn-accent btn-sm" onclick="newOffice('docx')">
             <i class="bi bi-file-earmark-word me-1"></i> New Word
         </button>
         <button class="btn btn-accent btn-sm" onclick="newOffice('xlsx')">
             <i class="bi bi-file-earmark-excel me-1"></i> New Excel
         </button>
+        @endunless
     </div>
 </div>
 
 @if(!empty($typeCounts))
 <div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
     <span class="text-muted" style="font-size: 0.8rem;">Show:</span>
-    <a href="{{ route('documents.index', $keep(['type' => null])) }}"
+    <a href="{{ route($routes . 'index', $keep(['type' => null])) }}"
        class="btn btn-sm btn-{{ $type ? 'outline-primary' : 'primary' }}">
         All <span class="opacity-75">{{ array_sum($typeCounts) }}</span>
     </a>
     @foreach(DocumentController::TYPES as $key => $label)
         @php [$ic, $colour] = $typeStyle[$key]; @endphp
-        <a href="{{ route('documents.index', $keep(['type' => $key])) }}"
+        <a href="{{ route($routes . 'index', $keep(['type' => $key])) }}"
            class="btn btn-sm btn-{{ $type === $key ? 'primary' : 'outline-primary' }} {{ ($typeCounts[$key] ?? 0) === 0 ? 'disabled opacity-50' : '' }}">
             <i class="bi {{ $ic }} me-1" @if($type !== $key) style="color: {{ $colour }};" @endif></i>
             {{ $label }} <span class="opacity-75">{{ $typeCounts[$key] ?? 0 }}</span>
@@ -130,7 +134,7 @@
                     <td>
                         <i class="bi {{ $ic }} me-2" style="color: {{ $colour }}; font-size: 1.1rem;"></i>
                         @if(isset($item['folder']))
-                            <a href="{{ route('documents.index', ['folder' => $item['id']]) }}" class="text-decoration-none fw-semibold">
+                            <a href="{{ route($routes . 'index', ['folder' => $item['id']]) }}" class="text-decoration-none fw-semibold">
                                 {{ $item['name'] }}
                             </a>
                             @isset($item['folder']['childCount'])
@@ -140,7 +144,7 @@
                             @endisset
                         @else
                             @if($isScans && DocumentController::viewableAs($item['name']))
-                                <a href="{{ route('documents.view', ['id' => $item['id']]) }}" class="text-decoration-none"
+                                <a href="{{ route($routes . 'view', ['id' => $item['id']]) }}" class="text-decoration-none"
                                    onclick='return showScan(event, this.href, @json($item["name"]))'>{{ $item['name'] }}</a>
                             @else
                                 <a href="{{ $item['webUrl'] }}" target="_blank" class="text-decoration-none">{{ $item['name'] }}</a>
@@ -148,7 +152,7 @@
                         @endif
                         @if(($search ?? '') !== '' && !empty($item['_path']))
                             <div style="font-size: 0.75rem;">
-                                <a href="{{ route('documents.index', ['folder' => $item['parentReference']['id'] ?? null]) }}"
+                                <a href="{{ route($routes . 'index', ['folder' => $item['parentReference']['id'] ?? null]) }}"
                                    class="text-muted text-decoration-none">
                                     <i class="bi bi-folder me-1"></i>{{ $item['_path'] }}
                                 </a>
@@ -179,7 +183,7 @@
                                     <i class="bi bi-box-arrow-up-right"></i>
                                 </a>
                             @endif
-                            <a href="{{ route('documents.download', ['id' => $item['id'], 'name' => $item['name']]) }}"
+                            <a href="{{ route($routes . 'download', ['id' => $item['id'], 'name' => $item['name']]) }}"
                                class="btn btn-sm btn-outline-primary" title="Download"><i class="bi bi-download"></i></a>
                             @if(($item['_type'] ?? '') === 'pdf')
                                 <button class="btn btn-sm btn-outline-primary" title="Remove the password"
@@ -194,8 +198,8 @@
                                 onclick='pickDestination("copy", @json($item["id"]), @json($item["name"]))'><i class="bi bi-copy"></i></button>
                         <button class="btn btn-sm btn-outline-primary" title="Rename"
                                 onclick='renameItem(@json($item["id"]), @json($item["name"]))'><i class="bi bi-input-cursor-text"></i></button>
-                        <form method="POST" action="{{ route('documents.destroy') }}" class="d-inline"
-                              onsubmit="return confirm('Delete {{ addslashes($item['name']) }} from SharePoint?')">
+                        <form method="POST" action="{{ route($routes . 'destroy') }}" class="d-inline"
+                              onsubmit="return confirm('Delete {{ addslashes($item['name']) }} from {{ $isScans ? 'OneDrive' : 'SharePoint' }}?')">
                             @csrf
                             <input type="hidden" name="id" value="{{ $item['id'] }}">
                             <input type="hidden" name="folder" value="{{ $folder }}">
@@ -223,8 +227,13 @@
 
 <p class="text-muted mt-3" style="font-size: 0.82rem;">
     <i class="bi bi-info-circle me-1"></i>
+    @if($isScans)
+    Everything scanned with the printer's <strong>Scan to OneDrive</strong> buttons lands here within about a minute.
+    <strong>Move</strong> files a scan in its client's folder.
+    @else
     Files live in SharePoint. <strong>Edit</strong> opens Office for the web in a new tab under your own
     Microsoft sign-in, so edits are saved straight back and several people can work on the same file at once.
+    @endif
 </p>
 
 @if($isScans)
@@ -260,7 +269,7 @@ document.getElementById('scanModal').addEventListener('hidden.bs.modal', functio
 {{-- New Office document --}}
 <div class="modal fade" id="officeModal" tabindex="-1">
     <div class="modal-dialog">
-        <form class="modal-content" method="POST" action="{{ route('documents.create-office') }}">
+        <form class="modal-content" method="POST" action="{{ route($routes . 'create-office') }}">
             @csrf
             <input type="hidden" name="folder" value="{{ $folder }}">
             <input type="hidden" name="type" id="officeType">
@@ -282,7 +291,7 @@ document.getElementById('scanModal').addEventListener('hidden.bs.modal', functio
 {{-- New folder --}}
 <div class="modal fade" id="folderModal" tabindex="-1">
     <div class="modal-dialog">
-        <form class="modal-content" method="POST" action="{{ route('documents.create-folder') }}">
+        <form class="modal-content" method="POST" action="{{ route($routes . 'create-folder') }}">
             @csrf
             <input type="hidden" name="folder" value="{{ $folder }}">
             <div class="modal-header"><h5 class="modal-title">New folder</h5>
@@ -302,7 +311,7 @@ document.getElementById('scanModal').addEventListener('hidden.bs.modal', functio
 {{-- Upload --}}
 <div class="modal fade" id="uploadModal" tabindex="-1">
     <div class="modal-dialog">
-        <form class="modal-content" method="POST" action="{{ route('documents.upload') }}" enctype="multipart/form-data">
+        <form class="modal-content" method="POST" action="{{ route($routes . 'upload') }}" enctype="multipart/form-data">
             @csrf
             <input type="hidden" name="folder" value="{{ $folder }}">
             <div class="modal-header"><h5 class="modal-title">Upload files</h5>
@@ -331,7 +340,7 @@ document.getElementById('scanModal').addEventListener('hidden.bs.modal', functio
 {{-- Rename --}}
 <div class="modal fade" id="renameModal" tabindex="-1">
     <div class="modal-dialog">
-        <form class="modal-content" method="POST" action="{{ route('documents.rename') }}">
+        <form class="modal-content" method="POST" action="{{ route($routes . 'rename') }}">
             @csrf
             <input type="hidden" name="id" id="renameId">
             <div class="modal-header"><h5 class="modal-title">Rename</h5>
@@ -467,7 +476,7 @@ document.getElementById('scanModal').addEventListener('hidden.bs.modal', functio
             await loadLibs();
 
             say('Fetching ' + target.name + '…');
-            const res = await fetch('{{ route('documents.download') }}?id='
+            const res = await fetch('{{ route($routes . 'download') }}?id='
                 + encodeURIComponent(target.id) + '&name=' + encodeURIComponent(target.name),
                 { credentials: 'same-origin' });
 
@@ -527,7 +536,7 @@ document.getElementById('scanModal').addEventListener('hidden.bs.modal', functio
             form.append('folder', @json($folder ?? ''));
             form.append('files[]', new File([blob], outName, { type: 'application/pdf' }));
 
-            const up = await fetch('{{ route('documents.upload') }}', {
+            const up = await fetch('{{ route($routes . 'upload') }}', {
                 method: 'POST',
                 body: form,
                 credentials: 'same-origin',
@@ -637,7 +646,7 @@ document.getElementById('scanModal').addEventListener('hidden.bs.modal', functio
             box.innerHTML = items.map((it, i) => {
                 const [ic, colour] = ICONS[it.type] || ICONS.other;
                 return `<a href="${escape(it.folder
-                            ? '{{ route('documents.index') }}?folder=' + encodeURIComponent(it.id)
+                            ? '{{ route($routes . 'index') }}?folder=' + encodeURIComponent(it.id)
                             : it.url)}"
                            ${it.folder ? '' : 'target="_blank" rel="noopener"'}
                            class="d-block px-3 py-2 text-decoration-none suggest-item ${i === active ? 'bg-light' : ''}"
@@ -673,7 +682,7 @@ document.getElementById('scanModal').addEventListener('hidden.bs.modal', functio
             pending = new AbortController();
 
             try {
-                const res = await fetch('{{ route('documents.suggest') }}?q=' + encodeURIComponent(term),
+                const res = await fetch('{{ route($routes . 'suggest') }}?q=' + encodeURIComponent(term),
                     {signal: pending.signal, headers: {'Accept': 'application/json'}});
                 if (!res.ok) return;
                 const data = await res.json();
@@ -762,8 +771,8 @@ window.open(@json(session('open_url')), '_blank');
 
 <script>
 (function () {
-    var MOVE_URL = @json(route('documents.move'));
-    var COPY_URL = @json(route('documents.copy'));
+    var MOVE_URL = @json(route($routes . 'move'));
+    var COPY_URL = @json(route($routes . 'copy'));
     var LIST_URL = @json(route('documents.folders'));
 
     var modalEl = document.getElementById('destModal');
@@ -850,7 +859,7 @@ window.open(@json(session('open_url')), '_blank');
         document.getElementById('destSubmit').textContent = which === 'copy' ? 'Copy here' : 'Move here';
         document.getElementById('destForm').action = which === 'copy' ? COPY_URL : MOVE_URL;
         modal.show();
-        load(@json($folder ?? '') || '');
+        load(@json($isScans ? '' : ($folder ?? '')) || '');
     };
 })();
 </script>

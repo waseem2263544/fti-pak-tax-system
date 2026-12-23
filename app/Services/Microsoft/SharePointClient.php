@@ -33,6 +33,42 @@ class SharePointClient
 
     private ?MicrosoftEmailSettings $settings = null;
 
+    /** Set on the copy that works on the Scans folder; null for the library. */
+    private ?string $drive = null;
+    private ?string $root = null;
+
+    /** The same connection, confined to the printer's Scans folder. */
+    public function forScans(): static
+    {
+        $client = clone $this;
+        $client->drive = config('links.scans_drive');
+        $client->root = config('links.scans_folder');
+
+        return $client;
+    }
+
+    /**
+     * Whether an item is the root folder or somewhere beneath it. The Scans
+     * folder sits in a person's own OneDrive, so an id from outside it must
+     * never be acted on.
+     */
+    public function isInsideRoot(string $itemId): bool
+    {
+        for ($i = 0; $i < 10; $i++) {
+            if ($itemId === $this->rootFolder()) {
+                return true;
+            }
+
+            $itemId = $this->item($itemId)['parentReference']['id'] ?? null;
+
+            if (!$itemId) {
+                return false;
+            }
+        }
+
+        return false;
+    }
+
     public function connected(): bool
     {
         return (bool) $this->settings();
@@ -95,6 +131,10 @@ class SharePointClient
     /** Site and drive ids are stable, so they are worth caching. */
     public function driveId(): string
     {
+        if ($this->drive) {
+            return $this->drive;
+        }
+
         return Cache::remember('sp_drive_id', now()->addDay(), function () {
             $site = $this->request()->get(self::GRAPH . '/sites', ['search' => config('services.sharepoint.site', 'FairTaxInternational723')]);
 
@@ -217,7 +257,7 @@ class SharePointClient
     /** The folder the browser treats as its root, if one is configured. */
     public function rootFolder(): ?string
     {
-        return config('services.sharepoint.root_folder') ?: null;
+        return $this->root ?? (config('services.sharepoint.root_folder') ?: null);
     }
 
     /**
@@ -273,7 +313,7 @@ class SharePointClient
             }
         }
 
-        return Cache::remember('sharepoint.root_url', now()->addDay(), function () use ($root) {
+        return Cache::remember($this->root ? 'scans.root_url' : 'sharepoint.root_url', now()->addDay(), function () use ($root) {
             try {
                 return $root
                     ? ($this->item($root)['webUrl'] ?? null)

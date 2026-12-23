@@ -3,11 +3,11 @@
 return [
 
     /*
-     * The SharePoint folder the office printer saves to: "Scans" at the top of
-     * the firm's document library. Opened in the Documents browser from the
-     * sidebar and the dashboard, so a scan can be renamed and moved into its
-     * client's folder without leaving the app.
+     * Where the office printer's "Scan to OneDrive" buttons save: the Scans
+     * folder in the connected Microsoft account's own OneDrive. The Scans page
+     * works on this folder only, never on the rest of that OneDrive.
      */
-    'scans_folder' => env('SCANS_FOLDER_ID', '01CC2DZ2K5HWZ44EW7QZCLKPCKJBLDUOF7'),
+    'scans_drive'  => env('SCANS_DRIVE_ID', 'b!4NoW9Rr0MUeIYjyUgVRoty7jKc5jmq1AiieVF9pnRO8RshLhCgAeRrfl8_lYTu3S'),
+    'scans_folder' => env('SCANS_FOLDER_ID', '01XJX5EOXTD3Z2QJEWWBAJH5363J64PSEV'),
 
 ];
