@@ -159,7 +159,7 @@
                         @endif
                     </td>
                     <td style="font-size: 0.82rem;">
-                        {{ isset($item['lastModifiedDateTime']) ? \Illuminate\Support\Carbon::parse($item['lastModifiedDateTime'])->format('d M Y, H:i') : '—' }}
+                        {{ isset($item['lastModifiedDateTime']) ? \Illuminate\Support\Carbon::parse($item['lastModifiedDateTime'])->when($isScans, fn($d) => $d->timezone('Asia/Karachi'))->format('d M Y, H:i') : '—' }}
                     </td>
                     <td style="font-size: 0.82rem;">
                         {{ $item['lastModifiedBy']['user']['displayName'] ?? '—' }}

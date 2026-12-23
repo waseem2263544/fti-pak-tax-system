@@ -109,8 +109,8 @@ class DocumentController extends Controller
             fn($a, $b) => strcasecmp($a['name'] ?? '', $b['name'] ?? ''),
         ])->values();
 
-        if ($this->routes === 'scans.' && $search === '') {
-            // Scans are named by date and time, so newest first is what is wanted.
+        if ($this->routes === 'scans.') {
+            // Latest scan on top, in search results too.
             $items = $items->sortByDesc('createdDateTime')->values();
         }
 
