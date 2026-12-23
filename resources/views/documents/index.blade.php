@@ -144,8 +144,7 @@
                             @endisset
                         @else
                             @if($isScans && DocumentController::viewableAs($item['name']))
-                                <a href="{{ route($routes . 'view', ['id' => $item['id']]) }}" class="text-decoration-none"
-                                   onclick='return showScan(event, this.href, @json($item["name"]))'>{{ $item['name'] }}</a>
+                                <a href="{{ route($routes . 'view', ['id' => $item['id']]) }}" target="_blank" rel="noopener" class="text-decoration-none">{{ $item['name'] }}</a>
                             @else
                                 <a href="{{ $item['webUrl'] }}" target="_blank" class="text-decoration-none">{{ $item['name'] }}</a>
                             @endif
@@ -235,36 +234,6 @@
     Microsoft sign-in, so edits are saved straight back and several people can work on the same file at once.
     @endif
 </p>
-
-@if($isScans)
-{{-- A scan, shown without leaving the app --}}
-<div class="modal fade" id="scanModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="scanTitle"></h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body p-0">
-                <iframe id="scanFrame" title="Scan" style="width: 100%; height: 78vh; border: 0; display: block;"></iframe>
-            </div>
-        </div>
-    </div>
-</div>
-<script>
-function showScan(event, url, name) {
-    // Ctrl/Cmd-click still opens a tab; phones do too, as they cannot show a PDF in a frame.
-    if (event.ctrlKey || event.metaKey || event.shiftKey || window.innerWidth < 768) return true;
-    document.getElementById('scanTitle').textContent = name;
-    document.getElementById('scanFrame').src = url;
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('scanModal')).show();
-    return false;
-}
-document.getElementById('scanModal').addEventListener('hidden.bs.modal', function () {
-    document.getElementById('scanFrame').src = 'about:blank';
-});
-</script>
-@endif
 
 {{-- New Office document --}}
 <div class="modal fade" id="officeModal" tabindex="-1">
