@@ -8,7 +8,7 @@
         <h4 style="font-weight: 800; color: var(--primary); margin: 0;">Good {{ date('H') < 12 ? 'Morning' : (date('H') < 17 ? 'Afternoon' : 'Evening') }}, {{ explode(' ', Auth::user()->name)[0] }}</h4>
         <p style="color: var(--n-400); font-size: 0.85rem; margin: 4px 0 0;">Here's what's happening with your practice today.</p>
     </div>
-    <a href="{{ config('links.scans') }}" target="_blank" rel="noopener" class="btn btn-outline-primary">
+    <a href="{{ route('documents.scans') }}" class="btn btn-outline-primary">
         <i class="bi bi-printer me-1"></i> Scans
     </a>
 </div>

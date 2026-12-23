@@ -146,6 +146,8 @@ Route::middleware(['auth'])->group(function () {
 
     // SharePoint document browser
     Route::get('documents', [\App\Http\Controllers\DocumentController::class, 'index'])->name('documents.index');
+    Route::get('documents/scans', fn () => redirect()->route('documents.index', ['folder' => config('links.scans_folder')]))->name('documents.scans');
+    Route::get('documents/view', [\App\Http\Controllers\DocumentController::class, 'view'])->name('documents.view');
     Route::get('documents/suggest', [\App\Http\Controllers\DocumentController::class, 'suggest'])->name('documents.suggest');
     Route::post('documents/office', [\App\Http\Controllers\DocumentController::class, 'createOffice'])->name('documents.create-office');
     Route::post('documents/folder', [\App\Http\Controllers\DocumentController::class, 'createFolder'])->name('documents.create-folder');

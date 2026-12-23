@@ -75,6 +75,7 @@ class DocumentController extends Controller
                 'type'       => null,
                 'typeCounts' => [],
                 'folderUrl'  => null,
+                'isScans'    => false,
             ]);
         }
 
@@ -104,6 +105,17 @@ class DocumentController extends Controller
             fn($a, $b) => (isset($b['folder']) <=> isset($a['folder'])),
             fn($a, $b) => strcasecmp($a['name'] ?? '', $b['name'] ?? ''),
         ])->values();
+
+        $isScans = $folder === config('links.scans_folder') && $search === '';
+
+        if ($isScans) {
+            // Scans are named by date and time, so newest first is what is wanted.
+            $items = $items->sortByDesc('createdDateTime')->values();
+
+            // The folder sits outside the Clients root, so the trail up to the
+            // top of the library would only confuse.
+            $breadcrumb = [['id' => $folder, 'name' => 'Scans']];
+        }
 
         // Attach a readable location to every row, so search results say where
         // they came from without the caller parsing Graph paths in a template.
@@ -142,7 +154,7 @@ class DocumentController extends Controller
             $type = null;
         }
 
-        return view('documents.index', compact('items', 'breadcrumb', 'folder', 'error', 'search', 'type', 'typeCounts', 'folderUrl'));
+        return view('documents.index', compact('items', 'breadcrumb', 'folder', 'error', 'search', 'type', 'typeCounts', 'folderUrl', 'isScans'));
     }
 
     /**
@@ -324,6 +336,51 @@ class DocumentController extends Controller
 
         return back()->with('error', 'Nothing was uploaded. ' .
             collect($failed)->map(fn($why, $name) => "{$name}: {$why}")->implode('; '));
+    }
+
+    /**
+     * Show a PDF or image in the browser instead of downloading it.
+     *
+     * The type is decided from the file's own name in SharePoint and only
+     * these few are served inline: anything else, HTML and SVG above all,
+     * could run as a page of this app.
+     */
+    public function view(Request $request)
+    {
+        $validated = $request->validate(['id' => 'required|string']);
+
+        try {
+            $name = $this->sharepoint->item($validated['id'])['name'] ?? '';
+            $mime = self::viewableAs($name);
+
+            if (!$mime) {
+                return back()->with('error', 'This type of file cannot be shown here. Download it instead.');
+            }
+
+            $bytes = $this->sharepoint->download($validated['id']);
+        } catch (\Throwable $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return response($bytes, 200, [
+            'Content-Type'           => $mime,
+            'Content-Disposition'    => \Symfony\Component\HttpFoundation\HeaderUtils::makeDisposition(
+                'inline', $name, \Illuminate\Support\Str::ascii(str_replace('%', '', $name)) ?: 'file'
+            ),
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control'          => 'private, max-age=300',
+        ]);
+    }
+
+    /** The content type a file is shown as, or null if it is not shown. */
+    public static function viewableAs(string $name): ?string
+    {
+        return [
+            'pdf'  => 'application/pdf',
+            'jpg'  => 'image/jpeg',
+            'jpeg' => 'image/jpeg',
+            'png'  => 'image/png',
+        ][strtolower(pathinfo($name, PATHINFO_EXTENSION))] ?? null;
     }
 
     public function download(Request $request)
